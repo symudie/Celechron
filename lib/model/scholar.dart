@@ -7,6 +7,7 @@ import 'grade.dart';
 import 'semester.dart';
 import 'todo.dart';
 import 'package:celechron/utils/gpa_helper.dart';
+import 'package:celechron/utils/major_courses.dart';
 import 'package:celechron/http/spider.dart';
 import 'package:celechron/http/ugrs_spider.dart';
 import 'package:celechron/http/grs_spider.dart';
@@ -192,7 +193,6 @@ class Scholar {
               p.putIfAbsent(key, () => <Grade>[]).add(e);
               return p;
             });
-            var tempMajorGpaAndCredit = value.item5;
             var tempSpecialDates = value.item6;
             var tempTodos = value.item7;
 
@@ -214,17 +214,8 @@ class Scholar {
               tempIsPracticeScoresGet = false;
             }
 
-            setScholar(
-                value.item2,
-                tempSemester,
-                tempGrades,
-                tempMajorGpaAndCredit,
-                tempSpecialDates,
-                tempTodos,
-                tempIsPracticeScoresGet,
-                tempPt2,
-                tempPt3,
-                tempPt4);
+            setScholar(value.item2, tempSemester, tempGrades, tempSpecialDates,
+                tempTodos, tempIsPracticeScoresGet, tempPt2, tempPt3, tempPt4);
 
             // 保研成绩，只取第一次
             var netGrades = grades.values.map((e) => e.first);
@@ -288,7 +279,6 @@ class Scholar {
       List<String?> errorMessage,
       List<Semester> tempSemesters,
       Map<String, List<Grade>> tempGrades,
-      List<double> tempMajorGpaAndCredit,
       Map<DateTime, String> tempSpecialDates,
       List<Todo> tempTodos,
       bool tempIsPracticeScoresGet,
@@ -313,9 +303,7 @@ class Scholar {
     if (errorResult[0] == false && tempGrades.isNotEmpty) {
       grades = tempGrades;
     }
-    if (errorResult[1] == false && tempMajorGpaAndCredit.isNotEmpty) {
-      majorGpaAndCredit = tempMajorGpaAndCredit;
-    }
+    majorGpaAndCredit = _computeMajorGpaAndCredit();
     if (errorResult[2] == false && tempSemesters.isNotEmpty) {
       semesters = tempSemesters;
     }
@@ -392,7 +380,23 @@ class Scholar {
       credit = 0.0;
     }
 
+    majorGpaAndCredit = _computeMajorGpaAndCredit();
+
     await _db?.setScholar(this);
+  }
+
+  // 主修成绩：仅统计 customMajorCourseIds 中列出的课程；未出分的课程自动跳过，
+  // 出分后下次刷新/重算会自动计入。
+  List<double> _computeMajorGpaAndCredit() {
+    var majorGrades = grades.values
+        .expand((e) => e)
+        .where((g) => customMajorCourseIds.any((code) => g.id.contains(code)))
+        .toList();
+    if (majorGrades.isEmpty) {
+      return [0.0, 0.0];
+    }
+    var result = GpaHelper.calculateGpa(majorGrades);
+    return [result.item1[0], result.item2];
   }
 
   Scholar.fromJson(Map<String, dynamic> json) {

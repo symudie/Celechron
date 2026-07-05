@@ -5,6 +5,7 @@ import 'package:celechron/model/semester.dart';
 import 'package:celechron/model/scholar.dart';
 import 'package:celechron/utils/tuple.dart';
 import 'package:celechron/utils/gpa_helper.dart';
+import 'package:celechron/utils/major_courses.dart';
 
 class GradeDetailController extends GetxController {
   final scholar = Get.find<Rx<Scholar>>(tag: 'scholar');
@@ -49,7 +50,9 @@ class GradeDetailController extends GetxController {
     // 获取该学年的所有主修课程
     final majorGrades = scholar.value.grades.values
         .expand((g) => g)
-        .where((g) => g.major && g.semesterId.contains(yearId))
+        .where((g) =>
+            customMajorCourseIds.any((code) => g.id.contains(code)) &&
+            g.semesterId.contains(yearId))
         .toList();
 
     // 如果该学年没有主修课程，返回 0.0, 0.0, 0.0
