@@ -18,6 +18,28 @@ import 'package:celechron/worker/ecard_widget_messenger.dart';
 import 'package:celechron/database/database_helper.dart';
 import 'package:celechron/utils/global.dart';
 
+// 用 MiSans 替换 Cupertino 默认的 iOS 系统字体（在 Android 上找不到会走字体
+// 回退，导致中文合成粗体显示过粗）。
+const _defaultCupertinoTextTheme = CupertinoTextThemeData();
+final _celechronCupertinoTextTheme = CupertinoTextThemeData(
+  textStyle:
+      _defaultCupertinoTextTheme.textStyle.copyWith(fontFamily: 'MiSans'),
+  actionTextStyle:
+      _defaultCupertinoTextTheme.actionTextStyle.copyWith(fontFamily: 'MiSans'),
+  tabLabelTextStyle: _defaultCupertinoTextTheme.tabLabelTextStyle
+      .copyWith(fontFamily: 'MiSans'),
+  navTitleTextStyle: _defaultCupertinoTextTheme.navTitleTextStyle
+      .copyWith(fontFamily: 'MiSans'),
+  navLargeTitleTextStyle: _defaultCupertinoTextTheme.navLargeTitleTextStyle
+      .copyWith(fontFamily: 'MiSans'),
+  navActionTextStyle: _defaultCupertinoTextTheme.navActionTextStyle
+      .copyWith(fontFamily: 'MiSans'),
+  pickerTextStyle:
+      _defaultCupertinoTextTheme.pickerTextStyle.copyWith(fontFamily: 'MiSans'),
+  dateTimePickerTextStyle: _defaultCupertinoTextTheme.dateTimePickerTextStyle
+      .copyWith(fontFamily: 'MiSans'),
+);
+
 void main() async {
   // 初始化数据库
   await Hive.initFlutter();
@@ -106,6 +128,7 @@ class _CelechronAppState extends State<CelechronApp>
                     : Brightness.light,
             scaffoldBackgroundColor: CupertinoColors.systemBackground,
             barBackgroundColor: CupertinoColors.systemBackground,
+            textTheme: _celechronCupertinoTextTheme,
           ),
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
